@@ -41,7 +41,9 @@ class CoolLexer(Lexer):
     literals = {}
 
     # s03.test. Ignorar comentarios de linea ###################
-    ignore_comentario_linea = r'--.*'
+    @_(r'--.*')
+    def ignore_comentario_linea(self, t):
+        pass
     ############################################################
 
     # Ejemplo
@@ -246,6 +248,14 @@ class CoolLexer(Lexer):
     def menos(self, t):
         t.type = "'-'"
         return t
-    
-    
-   
+     
+    #string comment #####################################
+    @_(r'"[^"\n]*"')
+    def STR_CONST(self, t):
+        t.value = t.value[:]
+        return t
+    # funcion (* ... *) para ignorar comentarios de bloque
+    @_(r'\(\*[\s\S]*?\*\)')
+    def ignore_comentario_bloque(self, t):
+        self.lineno += t.value.count('\n')
+        pass
