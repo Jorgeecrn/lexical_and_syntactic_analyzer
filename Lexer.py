@@ -196,7 +196,7 @@ class CoolLexer(Lexer):
         return t
 
 
-#BAD KEYWORDS
+    #BAD KEYWORDS
     #TYPEID GENERAL. SIRVE PARA TODOS LOS TYPEID
     @_(r'\b[A-Z][a-zA-Z0-9_]*\b')
     def TYPEID(self, t):
