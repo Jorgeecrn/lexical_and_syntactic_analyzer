@@ -38,11 +38,19 @@ class CoolLexer(Lexer):
         ERROR,
     }
     # ignore = '\t '
-    literals = {}
+    literals = {':', ';', '=', '-', '+', '*', '/', '.', ',', '~', '<', '>', '(', ')', '{', '}'}
 
     # s03.test. Ignorar comentarios de linea ###################
-    ignore_comentario_linea = r'--.*'
+    @_(r'--.*')
+    def ignore_comentario_linea(self, t):
+        pass
     ############################################################
+
+    # funcion (* ... *) para ignorar comentarios de bloque
+    @_(r'\(\*[\s\S]*?\*\)')
+    def ignore_comentario_bloque(self, t):
+        self.lineno += t.value.count('\n')
+        pass
 
     # Ejemplo
     ELSE = r"\b[eE][lL][sS][eE]\b"
@@ -95,10 +103,6 @@ class CoolLexer(Lexer):
         t.value = t.value.lower() == 'true'
         return t
 
-    
-
-    
-    #######################################################
 
     # keywords ############################################
     @_(r"\b[cC][aA][sS][eE]\b")
@@ -185,9 +189,6 @@ class CoolLexer(Lexer):
 
     #BAD KEYWORDS #########################################
     
-    #TIPO False
-    
-
     #TIPO OBJECTID
 
     @_(r'[a-z][a-zA-Z0-9_]*\b')
@@ -203,28 +204,20 @@ class CoolLexer(Lexer):
         t.type = "TYPEID"
         return t
 
-
-
-
     @_(r'\b[Tt][hH][eE][nN]\b')
     def then(self, t):
         t.type = 'THEN'
         return t
 
-    @_(r';')
-    def SEMICOLON(self, t):
-        t.type = "';'"
+
+    # atoi ##############################################
+    
+    @_(r'<-')
+    def ASSIGN(self, t):
+        t.type = 'ASSIGN'
         return t
-
-
-    #####################################################
-
 
     # endcommment #######################################
-    @_(r'\b(T(?i:his))\b')
-    def type_this(self, t):
-        t.type = 'TYPEID'
-        return t
 
     @_(r'\*\)')
     def unmatched_comment(self, t):
@@ -233,18 +226,14 @@ class CoolLexer(Lexer):
         return t
 
 
-    ####################################################
-
-
     # integers2 ########################################
     @_(r'[0-9]+')
     def INT_CONST(self, t):
         return t
 
-
-    @_(r'-')
-    def menos(self, t):
-        t.type = "'-'"
+    #string comment #####################################
+    @_(r'"[^"\n]*"')
+    def STR_CONST(self, t):
+        t.value = t.value[:]
         return t
-    
     
