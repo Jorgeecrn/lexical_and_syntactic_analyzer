@@ -190,7 +190,7 @@ class CoolLexer(Lexer):
 
     #TIPO OBJECTID
 
-    @_(r'\b[a-z][a-zA-Z0-9_]*\b')
+    @_(r'[a-z][a-zA-Z0-9_]*\b')
     def OBJECTID(self, t):
         t.type= 'OBJECTID'
         return t
