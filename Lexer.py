@@ -190,7 +190,7 @@ class CoolLexer(Lexer):
 
     #TIPO OBJECTID
 
-    @_(r'\b[a-z][a-zA-Z0-9_]*\b')
+    @_(r'[a-z][a-zA-Z0-9_]*\b')
     def OBJECTID(self, t):
         t.type= 'OBJECTID'
         return t
@@ -239,5 +239,13 @@ class CoolLexer(Lexer):
     # integers2 ########################################
     @_(r'[0-9]+')
     def INT_CONST(self, t):
-        t.value = int(t.value)
         return t
+
+
+    @_(r'-')
+    def menos(self, t):
+        t.type = "'-'"
+        return t
+    
+    
+   
