@@ -211,8 +211,12 @@ class CoolLexer(Lexer):
         t.type = 'THEN'
         return t
 
-   
-   
+    @_(r';')
+    def SEMICOLON(self, t):
+        t.type = "';'"
+        return t
+
+
     #####################################################
 
 
