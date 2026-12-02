@@ -38,7 +38,7 @@ class CoolLexer(Lexer):
         ERROR,
     }
     # ignore = '\t '
-    literals = {':', ';', '=', '-', '+', '*', '/', '.', ',', '~', '<', '>', '(', ')', '{', '}'}
+    literals = {':', ';', '=', '-', '+', '*', '/', '.', ',', '~', '<', '>', '(', ')', '{', '}', '@'}
 
     # s03.test. Ignorar comentarios de linea ###################
     @_(r'--.*')
@@ -184,6 +184,12 @@ class CoolLexer(Lexer):
     def WHILE(self, t):
         t.type = 'WHILE'
         return t
+
+    @_(r'\b(?i:let)\b')
+    def LET(self, t):
+        t.type = 'LET'
+        return t
+
     #######################################################
 
 
@@ -215,6 +221,18 @@ class CoolLexer(Lexer):
     @_(r'<-')
     def ASSIGN(self, t):
         t.type = 'ASSIGN'
+        return t
+
+    # arith #############################################
+
+    @_(r'<=')
+    def LE(self, t):
+        t.type = 'LE'
+        return t
+
+    @_(r'=>')
+    def DARROW(self, t):
+        t.type = 'DARROW'
         return t
 
     # endcommment #######################################
