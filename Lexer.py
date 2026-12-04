@@ -252,6 +252,6 @@ class CoolLexer(Lexer):
     #string comment #####################################
     @_(r'"[^"\n]*"')
     def STR_CONST(self, t):
-        t.value = t.value[:]
+        t.value = t.value.replace('\t', '\\t')
         return t
     
