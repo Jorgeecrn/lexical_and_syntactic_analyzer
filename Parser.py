@@ -86,3 +86,10 @@ class CoolParser(Parser):
     def expresion(self, p):
         return Objeto(nombre=p.OBJECTID)
     #asi resolviendo MultipleAtributtes como resultado, pasamos 3/27 tests
+
+    #Para la asignación, la flecha <- ya esta implementada en el lexer. Resulta algo como object <- expresion, por ejemplo foo <- 67
+    @_('OBJECTID ASSIGN expresion')
+    def expresion(self, p):
+        return Asignacion(nombre=p.OBJECTID,
+                          cuerpo=p.expresion)
+    #asi resolvemos assigment test dando como resultado 4/28 tests pasados
