@@ -53,5 +53,10 @@ class CoolParser(Parser):
         return Atributo(nombre=p.OBJECTID,
                         tipo=p.TYPEID,
                         cuerpo=NoExpr())
-    
     #como resultado nos da 1/27 classonfield
+
+    #quermos pasar el classtwofiels, para ello deberemos de poner más de una clase
+    @_('lista_caracteristicas caracteristica ";"')
+    def lista_caracteristicas(self, p):
+        return p.lista_caracteristicas + [p.caracteristica]
+    #como resultado nos da 1/27 classtwofields
