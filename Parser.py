@@ -60,3 +60,29 @@ class CoolParser(Parser):
     def lista_caracteristicas(self, p):
         return p.lista_caracteristicas + [p.caracteristica]
     #como resultado nos da 1/27 classtwofields
+
+    #Ahora bien para resolver multiples atributos, ahora mismo Atributos, solo reconoce nombre y tipo, pero en multiple atributes ahi una f
+    #crearemos, los metodos, los mismo que el atributo pero con expresion
+    @_('OBJECTID "(" ")" ":" TYPEID "{" expresion "}"')
+    def caracteristica(self, p):
+        return Metodo(nombre=p.OBJECTID,
+                      tipo=p.TYPEID,
+                      cuerpo=p.expresion)
+
+    #ahora deberemos de poner un cuerpo de expresion si son valores sueltos por ejemplo 67, "hello", true, funcion...
+    @_('INT_CONST')
+    def expresion(self, p):
+        return Entero(valor=p.INT_CONST)
+    
+    @_('STR_CONST')
+    def expresion(self, p):
+        return String(valor=p.STR_CONST)
+    
+    @_('BOOL_CONST')
+    def expresion(self, p):
+        return Booleano(valor=p.BOOL_CONST)
+
+    @_('OBJECTID')
+    def expresion(self, p):
+        return Objeto(nombre=p.OBJECTID)
+    #asi resolviendo MultipleAtributtes como resultado, pasamos 3/27 tests
