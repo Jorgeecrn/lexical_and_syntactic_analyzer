@@ -31,4 +31,27 @@ class CoolParser(Parser):
                      nombre_fichero=self.nombre_fichero,
                      caracteristicas=[])
 
+
+    # clase con cosas dentro: class Nombre { ... }, en el caso del classonfield es algo como clase(hello,onject,[atributo])
+    @_('CLASS TYPEID "{" lista_caracteristicas "}"')
+    def clase(self, p):
+        return Clase(nombre=p.TYPEID,
+                     padre='Object',
+                     nombre_fichero=self.nombre_fichero,
+                     caracteristicas=p.lista_caracteristicas)
+
+
+
+    #creamos una lista de caracteristicas, no 0bstante por ahora, una sola caracteristica seguida de ';'
+    @_('caracteristica ";"')
+    def lista_caracteristicas(self, p):
+        return [p.caracteristica]
     
+    # atributo sin valor inicial: de forma  nombre : Tipo   ##en el caso del classonfield seria (foo:Int)
+    @_('OBJECTID ":" TYPEID')
+    def caracteristica(self, p):
+        return Atributo(nombre=p.OBJECTID,
+                        tipo=p.TYPEID,
+                        cuerpo=NoExpr())
+    
+    #como resultado nos da 1/27
