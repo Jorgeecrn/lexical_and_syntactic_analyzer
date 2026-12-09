@@ -54,4 +54,4 @@ class CoolParser(Parser):
                         tipo=p.TYPEID,
                         cuerpo=NoExpr())
     
-    #como resultado nos da 1/27
+    #como resultado nos da 1/27 classonfield
