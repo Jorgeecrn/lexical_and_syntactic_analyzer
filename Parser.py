@@ -13,6 +13,22 @@ class CoolParser(Parser):
     debugfile = "salida.out"
     errores = []
 
+    #tabla de precedencias mencionada en la linea 141
+    precedence = (
+        ('right', 'IN'),
+        ('right', 'ASSIGN'),
+        ('right', 'NOT'),
+        ('nonassoc', 'LE', '<', '='),
+        ('left', '+', '-'),
+        ('left', '*', '/'),
+        ('right', 'ISVOID'),
+        ('right', '~'),
+        ('left', '@'),
+        ('left', '.'),
+    )
+
+
+
     #el programa es una lista de clases 
     @_('lista_clases')
     def programa(self, p):
@@ -135,3 +151,29 @@ class CoolParser(Parser):
     def lista_expresiones(self, p):
         return p.lista_expresiones + [p.expresion]
     #7/28
+
+    #vamos ahora a implementar los operadores aritmeticos, los test saldran si ponemos la preferencia de aritmetica
+    #la tabla de precedencias se pondra antes de definir cualquier regla vease en la linea 16
+
+    #vamos con las operaciones aritmeticas, primero la suma y resta
+    @_('expresion "+" expresion')
+    def expresion(self, p):
+        return Suma(izquierda=p.expresion0, derecha=p.expresion1)
+
+    @_('expresion "-" expresion')
+    def expresion(self, p):
+        return Resta(izquierda=p.expresion0, derecha=p.expresion1)
+
+    #proseguimos con la multiplicacion y division
+    @_('expresion "*" expresion')
+    def expresion(self, p):
+        return Multiplicacion(izquierda=p.expresion0, derecha=p.expresion1)
+
+    @_('expresion "/" expresion')
+    def expresion(self, p):
+        return Division(izquierda=p.expresion0, derecha=p.expresion1)
+
+    #completamos los que se preceden por la izquierda
+   
+
+    
