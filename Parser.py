@@ -152,10 +152,19 @@ class CoolParser(Parser):
     def declaraciones_let(self, p):
         return Let(nombre=p.OBJECTID,
                    tipo=p.TYPEID,
-                   inicializacion=NoExpr(),
+                   inicializacion=NoExpr(),       #inicia en vacio tambien
+                   cuerpo=p.declaraciones_let)    #aqui esta la llamada recursiva mencionada antes
+
+     #ahora los mismo quea antes, para cuando hay multiples declaraciones pero ahora si tienen valor inicial
+    @_('OBJECTID ":" TYPEID ASSIGN expresion "," declaraciones_let')
+    def declaraciones_let(self, p):
+        return Let(nombre=p.OBJECTID,
+                   tipo=p.TYPEID,
+                   inicializacion=p.expresion,
                    cuerpo=p.declaraciones_let)
 
-
+    #con este bloque pasamos letinitmultiplebindings y nestedlet 23/28 tests
+    
     #bloques
     @_('"{" lista_expresiones "}"')
     def expresion(self, p):
