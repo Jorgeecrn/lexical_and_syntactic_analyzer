@@ -23,6 +23,7 @@ class CoolParser(Parser):
         ('left', '*', '/'),
         ('right', 'ISVOID'),
         ('left', '.'),
+        ('right', '~'),     #negacion
     )
 
 
@@ -227,4 +228,7 @@ class CoolParser(Parser):
     def expresion(self, p):
         return Bucle(condicion=p.expresion0, cuerpo=p.expresion1)
 
-    
+    #vamos con la negacion ~ para ello deberemos añadir una linea a la tabla de precedencias, vease linea 16
+    @_('"~" expresion')
+    def expresion(self, p):
+        return Neg(expr=p.expresion)
