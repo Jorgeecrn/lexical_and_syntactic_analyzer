@@ -22,8 +22,6 @@ class CoolParser(Parser):
         ('left', '+', '-'),
         ('left', '*', '/'),
         ('right', 'ISVOID'),
-        ('right', '~'),
-        ('left', '@'),
         ('left', '.'),
     )
 
@@ -174,6 +172,25 @@ class CoolParser(Parser):
         return Division(izquierda=p.expresion0, derecha=p.expresion1)
 
     #completamos los que se preceden por la izquierda
-   
+ #ahora vamos con los que se preceden por la derecha, primero la asignacion
+
+    @_('expresion "<" expresion')
+    def expresion(self, p):
+        return Menor(izquierda=p.expresion0, derecha=p.expresion1)
+
+    #ahora con menor o igual "LE"
+    @_('expresion LE expresion')
+    def expresion(self, p):
+        return LeIgual(izquierda=p.expresion0, derecha=p.expresion1)
+
+    #ahora con el es igual
+    @_('expresion "=" expresion')
+    def expresion(self, p):
+        return Igual(izquierda=p.expresion0, derecha=p.expresion1)
+
+    #y por ultimo los parentecis par agrupar
+    @_('"(" expresion ")"')
+    def expresion(self, p):
+        return p.expresion
 
     
