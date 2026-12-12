@@ -312,3 +312,19 @@ class CoolParser(Parser):
     # la unica diferencia es en losa rgumentos, antes era una lista vacia y es una lista que se creo al hacer e.f(1,2)
     #ahora si le damos uso al @ en la lista de precedencias de la linea 16, y pasamod 25/28 multipledispatch y dispatchstatic
     
+    #pasaremos a resolver atoi.test el problema esta en { abort(); 0; } no tiene ningun objeto delante, y las dos reglas de llamada que tenia lo pedian
+    #para eso crearemos llamadas sin receptor
+    @_('OBJECTID "(" ")"')
+    def expresion(self, p):
+        return LlamadaMetodo(cuerpo=Objeto(nombre='self'),
+                             nombre_metodo=p.OBJECTID,
+                             argumentos=[])     #sin argumentos
+    #y con multiples argumentos
+    @_('OBJECTID "(" lista_argumentos ")"')
+    def expresion(self, p):
+        return LlamadaMetodo(cuerpo=Objeto(nombre='self'),
+                             nombre_metodo=p.OBJECTID,
+                             argumentos=p.lista_argumentos)
+    #con esto resolvemos el problema de atoi test y pasamos 26/28 tests
+
+    
