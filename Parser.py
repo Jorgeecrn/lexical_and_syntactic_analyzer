@@ -21,9 +21,9 @@ class CoolParser(Parser):
         ('nonassoc', 'LE', '<', '='),
         ('left', '+', '-'),
         ('left', '*', '/'),
-        ('left', '.'),
         ('right', '~'),     #negacion
         ('right', 'ISVOID'), #si algo es nulo
+        ('left', '.'), # este va el ultimo, porque es el de mayor precedencia
     )
 
 
