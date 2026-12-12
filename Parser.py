@@ -24,8 +24,6 @@ class CoolParser(Parser):
         ('left', '+', '-'),
         ('left', '*', '/'),
         ('right', 'ISVOID'),
-        ('right', '~'),
-        ('left', '@'),
         ('left', '.'),
     )
 
@@ -154,3 +152,70 @@ class CoolParser(Parser):
     def lista_expresiones(self, p):
         return p.lista_expresiones + [p.expresion]
     #7/28
+    #parametro formal: a: Int
+    @_('OBJECTID ":" TYPEID')
+    def formal(self, p):
+        return Formal(nombre_variable=p.OBJECTID,tipo=p.TYPEID)
+    #lista de formales(1 elemento)
+    @_('formal')
+    def lista_formales(self,p):
+        return [p.formal]
+    #lista de formales (varios elementos)
+    @_('lista_formales "," formal')
+    def lista_formales(self,p):
+        return p.lista_formales + [p.formal]
+    #metodo con parametros formales
+    @_('OBJECTID "(" lista_formales ")" ":" TYPEID "{" expresion "}"')
+    def caracteristica(self,p):
+        return Metodo(nombre=p.OBJECTID,
+                      formales =p.lista_formales,
+                      tipo=p.TYPEID,
+                      cuerpo =p.expresion)
+    
+    
+    
+    
+    #vamos ahora a implementar los operadores aritmeticos, los test saldran si ponemos la preferencia de aritmetica
+    #la tabla de precedencias se pondra antes de definir cualquier regla vease en la linea 16
+
+    #vamos con las operaciones aritmeticas, primero la suma y resta
+    @_('expresion "+" expresion')
+    def expresion(self, p):
+        return Suma(izquierda=p.expresion0, derecha=p.expresion1)
+
+    @_('expresion "-" expresion')
+    def expresion(self, p):
+        return Resta(izquierda=p.expresion0, derecha=p.expresion1)
+
+    #proseguimos con la multiplicacion y division
+    @_('expresion "*" expresion')
+    def expresion(self, p):
+        return Multiplicacion(izquierda=p.expresion0, derecha=p.expresion1)
+
+    @_('expresion "/" expresion')
+    def expresion(self, p):
+        return Division(izquierda=p.expresion0, derecha=p.expresion1)
+
+    #completamos los que se preceden por la izquierda
+ #ahora vamos con los que se preceden por la derecha, primero la asignacion
+
+    @_('expresion "<" expresion')
+    def expresion(self, p):
+        return Menor(izquierda=p.expresion0, derecha=p.expresion1)
+
+    #ahora con menor o igual "LE"
+    @_('expresion LE expresion')
+    def expresion(self, p):
+        return LeIgual(izquierda=p.expresion0, derecha=p.expresion1)
+
+    #ahora con el es igual
+    @_('expresion "=" expresion')
+    def expresion(self, p):
+        return Igual(izquierda=p.expresion0, derecha=p.expresion1)
+
+    #y por ultimo los parentesis para agrupar
+    @_('"(" expresion ")"')
+    def expresion(self, p):
+        return p.expresion
+
+    
