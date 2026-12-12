@@ -216,4 +216,15 @@ class CoolParser(Parser):
     def expresion(self, p):
         return p.expresion
 
+    #continuamos con los condicionales, primero el if
+    @_('IF expresion THEN expresion ELSE expresion FI')
+    def expresion(self, p):
+        return Condicional(condicion=p.expresion0, verdadero=p.expresion1, falso=p.expresion2)
+    #completamos ifnested test
+
+    #ahora con el bucle while
+    @_('WHILE expresion LOOP expresion POOL')
+    def expresion(self, p):
+        return Bucle(condicion=p.expresion0, cuerpo=p.expresion1)
+
     
