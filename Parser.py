@@ -10,8 +10,6 @@ from Clases import *
 class CoolParser(Parser):
     nombre_fichero = ''
     tokens = CoolLexer.tokens
-    tokens = CoolLexer.tokens
-    
     debugfile = "salida.out"
     errores = []
 
