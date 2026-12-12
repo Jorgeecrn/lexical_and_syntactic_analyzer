@@ -270,7 +270,26 @@ class CoolParser(Parser):
     def expresion(self, p):
         return Nueva(tipo=p.TYPEID)
 
-    
+    #empezaremos ahora a declararel case expresion y las ramas 
+    @_('CASE expresion OF ramas ESAC')
+    def expresion(self, p):
+        return Swicht(expr=p.expresion, casos=p.ramas)
 
-    
+    #para la rama suelta utilizaremos el darrow definido en el lexer(<=>)
+    @_('OBJECTID ":" TYPEID DARROW expresion ";"')
+    def rama(self, p):
+        return RamaCase(nombre_variable=p.OBJECTID,
+                        tipo=p.TYPEID,
+                        cuerpo=p.expresion)
+
+    #para hacer los cases que tengan una o mas ramas implemntamos las demas funciones
+    #una sola rama
+    @_('rama')
+    def ramas(self, p):
+        return [p.rama]
+
+    #varias ramas, una detras de otra
+    @_('ramas rama')
+    def ramas(self, p):
+        return p.ramas + [p.rama]    
     
