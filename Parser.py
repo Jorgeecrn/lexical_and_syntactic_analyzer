@@ -354,4 +354,22 @@ class CoolParser(Parser):
 
     #Y por último haremos Test wrong, que permite mandar mensajes de error cuando tengamos el código mal
     #empezaremos por modificar luna funcion que teniamos antes para detectar la linea del error de codigo vease Linea 66
-    
+
+    #para que puedan aparecer estos errores, el programa debe ser capaz de procesar codigo mal escrito 
+    #empezaremos por la caracteristica separada por la coma
+    @_('caracteristica ","')
+    def lista_caracteristicas(self, p):
+        c = p.caracteristica
+        self.errores.append(
+            f'Error despues definición de {c.nombre}:{c.tipo} '
+            f'en la linea {c.linea}, deberia de ser ;?')
+        return [c]
+
+    #ahora detectamos cuando hay mas de una caracteristica delante de la ,
+    @_('lista_caracteristicas caracteristica ","')
+    def lista_caracteristicas(self, p):
+        c = p.caracteristica
+        self.errores.append(
+            f'Error despues definición de {c.nombre}:{c.tipo} '
+            f'en la linea {c.linea}, deberia de ser ;?')
+        return p.lista_caracteristicas + [c]        #como se aprecia siempre usamos recursión
