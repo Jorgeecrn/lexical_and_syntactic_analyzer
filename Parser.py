@@ -21,9 +21,9 @@ class CoolParser(Parser):
         ('nonassoc', 'LE', '<', '='),
         ('left', '+', '-'),
         ('left', '*', '/'),
-        ('right', 'ISVOID'),
         ('left', '.'),
         ('right', '~'),     #negacion
+        ('right', 'ISVOID'), #si algo es nulo
     )
 
 
@@ -232,3 +232,20 @@ class CoolParser(Parser):
     @_('"~" expresion')
     def expresion(self, p):
         return Neg(expr=p.expresion)
+    #20/28
+
+    #creamos void y la funcion new para ayudarnos a pasar el test ifnested
+    #ademas de añadir la linea a la tabla de precedencias, vease linea 16
+    @_('ISVOID expresion')
+    def expresion(self, p):
+        return EsNulo(expr=p.expresion)
+
+    #new crea un objeto de esa clase, en python seria clase()
+    @_('NEW TYPEID')
+    def expresion(self, p):
+        return Nueva(tipo=p.TYPEID)
+
+    
+
+    
+    
