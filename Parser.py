@@ -373,3 +373,13 @@ class CoolParser(Parser):
             f'Error despues definición de {c.nombre}:{c.tipo} '
             f'en la linea {c.linea}, deberia de ser ;?')
         return p.lista_caracteristicas + [c]        #como se aprecia siempre usamos recursión
+
+    #por ultimo definiremos una sola funcion, por eso no lleva @_
+    #nos servira para detectar errores previstos, de aquellos que no
+    def error(self, t):
+        if t is None:
+            self.errores.append('Error sintáctico: fin de fichero inesperado')
+            return
+        self.errores.append(
+            f'Error sintáctico en la línea {t.lineno}, '
+            f'token {t.type} con valor {t.value}')
