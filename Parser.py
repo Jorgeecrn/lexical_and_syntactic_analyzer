@@ -10,6 +10,8 @@ from Clases import *
 class CoolParser(Parser):
     nombre_fichero = ''
     tokens = CoolLexer.tokens
+    tokens = CoolLexer.tokens
+    
     debugfile = "salida.out"
     errores = []
 
@@ -125,6 +127,7 @@ class CoolParser(Parser):
                    inicializacion=NoExpr(),
                    cuerpo=p.expresion)
     #6/28 
+    #bloques
     @_('"{" lista_expresiones "}"')
     def expresion(self, p):
         return Bloque(expresiones=p.lista_expresiones)
@@ -135,3 +138,27 @@ class CoolParser(Parser):
     def lista_expresiones(self, p):
         return p.lista_expresiones + [p.expresion]
     #7/28
+
+    #parametro formal: a: Int
+    @_('OBJECTID ":" TYPEID')
+    def formal(self, p):
+        return Formal(nombre_variable=p.OBJECTID,tipo=p.TYPEID)
+    #lista de formales(1 elemento)
+    @_('formal')
+    def lista_formales(self,p):
+        return [p.formal]
+    #lista de formales (varios elementos)
+    @_('lista_formales "," formal')
+    def lista_formales(self,p):
+        return p.lista_formales + [p.formal]
+    #metodo con parametros formales
+    @_('OBJECTID "(" lista_formales ")" ":" TYPEID "{" expresion "}"')
+    def caracteristica(self,p):
+        return Metodo(nombre=p.OBJECTID,
+                      formales =p.lista_formales,
+                      tipo=p.TYPEID,
+                      cuerpo =p.expresion)
+    #suma de expresiones: expresion + expresion
+    @_('expresion "+" expresion')
+    def expresion(self,p):
+        return Suma(izquierda=p.expresion0, derecha=p.expresion1)
