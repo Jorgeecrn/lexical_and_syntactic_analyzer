@@ -147,6 +147,13 @@ class CoolParser(Parser):
                    inicializacion=p.expresion0,  #la unica diferencia es que aqui si iniciamos con un valor
                    cuerpo=p.expresion1)
 
+    #ahora implementaremos una solucion por sivienen mas declaraciones detras de la coma (,)
+    @_('OBJECTID ":" TYPEID "," declaraciones_let')
+    def declaraciones_let(self, p):
+        return Let(nombre=p.OBJECTID,
+                   tipo=p.TYPEID,
+                   inicializacion=NoExpr(),
+                   cuerpo=p.declaraciones_let)
 
 
     #bloques
