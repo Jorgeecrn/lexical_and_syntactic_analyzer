@@ -65,7 +65,8 @@ class CoolParser(Parser):
     # atributo sin valor inicial: de forma  nombre : Tipo   ##en el caso del classonfield seria (foo:Int)
     @_('OBJECTID ":" TYPEID')
     def caracteristica(self, p):
-        return Atributo(nombre=p.OBJECTID,
+        return Atributo(linea=p.lineno,
+                        nombre=p.OBJECTID,
                         tipo=p.TYPEID,
                         cuerpo=NoExpr())
     #como resultado nos da 1/27 classonfield
@@ -350,3 +351,7 @@ class CoolParser(Parser):
     @_('lista_clases clase ";"')
     def lista_clases(self, p):
         return p.lista_clases + [p.clase]
+
+    #Y por último haremos Test wrong, que permite mandar mensajes de error cuando tengamos el código mal
+    #empezaremos por modificar luna funcion que teniamos antes para detectar la linea del error de codigo vease Linea 66
+    
