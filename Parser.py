@@ -188,7 +188,7 @@ class CoolParser(Parser):
     def expresion(self, p):
         return Igual(izquierda=p.expresion0, derecha=p.expresion1)
 
-    #y por ultimo los parentecis par agrupar
+    #y por ultimo los parentesis para agrupar
     @_('"(" expresion ")"')
     def expresion(self, p):
         return p.expresion
