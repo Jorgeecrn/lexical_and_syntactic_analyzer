@@ -125,21 +125,30 @@ class CoolParser(Parser):
     def expresion(self, p):
         return LlamadaMetodo(cuerpo=p.expresion, nombre_metodo=p.OBJECTID, argumentos=p.lista_argumentos)
 
-    #let con inicializacion: let x : Int <- 67 in x
-    @_('LET OBJECTID ":" TYPEID ASSIGN expresion IN expresion')
+    #Iniciamos con las implementación de Let, se hará de forma recursiva
+    @_('LET declaraciones_let')
     def expresion(self, p):
-        return Let(nombre=p.OBJECTID,
-                   tipo=p.TYPEID,
-                   inicializacion=p.expresion0,
-                   cuerpo=p.expresion1)
-    #let sin inicializacion: let x : Int in x
-    @_('LET OBJECTID ":" TYPEID IN expresion')
-    def expresion(self, p):
+        return p.declaraciones_let
+    #aqui no estamos construyendo ningun nodo, ya que esto lo crearan las reglas que vienen
+
+    #caso base
+    @_('OBJECTID ":" TYPEID IN expresion')
+    def declaraciones_let(self, p):
         return Let(nombre=p.OBJECTID,
                    tipo=p.TYPEID,
                    inicializacion=NoExpr(),
                    cuerpo=p.expresion)
-    #6/28 
+    #con esto sustituimos el Let x Int in x
+
+    @_('OBJECTID ":" TYPEID ASSIGN expresion IN expresion')
+    def declaraciones_let(self, p):
+        return Let(nombre=p.OBJECTID,
+                   tipo=p.TYPEID,
+                   inicializacion=p.expresion0,  #la unica diferencia es que aqui si iniciamos con un valor
+                   cuerpo=p.expresion1)
+
+
+
     #bloques
     @_('"{" lista_expresiones "}"')
     def expresion(self, p):
