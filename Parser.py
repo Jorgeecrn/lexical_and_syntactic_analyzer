@@ -362,7 +362,7 @@ class CoolParser(Parser):
         c = p.caracteristica
         self.errores.append(
             f'Error despues definición de {c.nombre}:{c.tipo} '
-            f'en la linea {c.linea}, deberia de ser ;?')
+            f'en la linea {c.linea}, no sería ;?')
         return [c]
 
     #ahora detectamos cuando hay mas de una caracteristica delante de la ,
@@ -371,8 +371,19 @@ class CoolParser(Parser):
         c = p.caracteristica
         self.errores.append(
             f'Error despues definición de {c.nombre}:{c.tipo} '
-            f'en la linea {c.linea}, deberia de ser ;?')
+            f'en la linea {c.linea}, no sería ;?')  #aqui en c.linea usamos el lineno que implementamos previamente
         return p.lista_caracteristicas + [c]        #como se aprecia siempre usamos recursión
+
+    #vamos ahora con los errores de tipo, exactamente aquellos parametros sin tipo
+    #f(x) en vez de f(x : Int)
+    @_('OBJECTID')
+    def formal(self, p):
+        self.errores_tardios.append(
+            f'Error en la definición de {p.OBJECTID} '
+            f'en la linea {p.lineno}, no faltaría el tipo?')
+        return Formal(nombre_variable=p.OBJECTID,
+                      tipo='_no_type')
+
 
     #por ultimo definiremos una sola funcion, por eso no lleva @_
     #nos servira para detectar errores previstos, de aquellos que no
@@ -383,3 +394,12 @@ class CoolParser(Parser):
         self.errores.append(
             f'Error sintáctico en la línea {t.lineno}, '
             f'token {t.type} con valor {t.value}')
+
+    #ademas debermos de diferenciar entre errores y errores tardios, por lo que crearemos una funcion que los separa
+        #volcamos los avisos tardios al final, despues de los errores sintacticos
+    def parse(self, tokens):
+        self.errores = []
+        self.errores_tardios = []
+        resultado = super().parse(tokens)
+        self.errores = self.errores + self.errores_tardios
+        return resultado
