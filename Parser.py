@@ -93,3 +93,45 @@ class CoolParser(Parser):
         return Asignacion(nombre=p.OBJECTID,
                           cuerpo=p.expresion)
     #asi resolvemos assigment test dando como resultado 4/28 tests pasados
+
+    #llamada sobre un objeto sin argumentos: foo.bar()
+    @_('expresion "." OBJECTID "(" ")"')
+    def expresion(self, p):
+        return LlamadaMetodo(cuerpo=p.expresion, nombre_metodo=p.OBJECTID, argumentos=[])
+    #5/28 
+    #llamada sobre un objeto con argumentos: foo.bar(67, "hello", true)
+    @_('expresion')
+    def lista_argumentos(self, p):
+        return [p.expresion]
+    @_('lista_argumentos "," expresion')
+    def lista_argumentos(self, p):
+        return p.lista_argumentos + [p.expresion]
+    @_('expresion "." OBJECTID "(" lista_argumentos ")"')
+    def expresion(self, p):
+        return LlamadaMetodo(cuerpo=p.expresion, nombre_metodo=p.OBJECTID, argumentos=p.lista_argumentos)
+
+    #let con inicializacion: let x : Int <- 67 in x
+    @_('LET OBJECTID ":" TYPEID ASSIGN expresion IN expresion')
+    def expresion(self, p):
+        return Let(nombre=p.OBJECTID,
+                   tipo=p.TYPEID,
+                   inicializacion=p.expresion0,
+                   cuerpo=p.expresion1)
+    #let sin inicializacion: let x : Int in x
+    @_('LET OBJECTID ":" TYPEID IN expresion')
+    def expresion(self, p):
+        return Let(nombre=p.OBJECTID,
+                   tipo=p.TYPEID,
+                   inicializacion=NoExpr(),
+                   cuerpo=p.expresion)
+    #6/28 
+    @_('"{" lista_expresiones "}"')
+    def expresion(self, p):
+        return Bloque(expresiones=p.lista_expresiones)
+    @_('expresion ";"')
+    def lista_expresiones(self, p):
+        return [p.expresion]
+    @_('lista_expresiones expresion ";"')
+    def lista_expresiones(self, p):
+        return p.lista_expresiones + [p.expresion]
+    #7/28
