@@ -327,4 +327,26 @@ class CoolParser(Parser):
                              argumentos=p.lista_argumentos)
     #con esto resolvemos el problema de atoi test y pasamos 26/28 tests
 
-    
+    #vamos ahora a resolver complex, necesita inherits y ademas una segunda clase en el fichero
+    #primero con inherits, es decir la herecncia de una clase oa otras
+
+    #clase que hereda y esta vacia
+    @_('CLASS TYPEID INHERITS TYPEID "{" "}"')
+    def clase(self, p):
+        return Clase(nombre=p.TYPEID0,
+                     padre=p.TYPEID1,
+                     nombre_fichero=self.nombre_fichero,
+                     caracteristicas=[])
+
+    #clase que que hereda class Nombre inherits Padre { ... }
+    @_('CLASS TYPEID INHERITS TYPEID "{" lista_caracteristicas "}"')
+    def clase(self, p):
+        return Clase(nombre=p.TYPEID0,
+                     padre=p.TYPEID1,
+                     nombre_fichero=self.nombre_fichero,
+                     caracteristicas=p.lista_caracteristicas)
+
+    #vale y ahora vamos cuando hay varias clases por fichero, ya que actualmente solo reconoce una clase por fichero
+    @_('lista_clases clase ";"')
+    def lista_clases(self, p):
+        return p.lista_clases + [p.clase]
