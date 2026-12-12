@@ -15,6 +15,22 @@ class CoolParser(Parser):
     debugfile = "salida.out"
     errores = []
 
+    #tabla de precedencias mencionada en la linea 141
+    precedence = (
+        ('right', 'IN'),
+        ('right', 'ASSIGN'),
+        ('right', 'NOT'),
+        ('nonassoc', 'LE', '<', '='),
+        ('left', '+', '-'),
+        ('left', '*', '/'),
+        ('right', 'ISVOID'),
+        ('right', '~'),
+        ('left', '@'),
+        ('left', '.'),
+    )
+
+
+
     #el programa es una lista de clases 
     @_('lista_clases')
     def programa(self, p):
@@ -138,27 +154,3 @@ class CoolParser(Parser):
     def lista_expresiones(self, p):
         return p.lista_expresiones + [p.expresion]
     #7/28
-
-    #parametro formal: a: Int
-    @_('OBJECTID ":" TYPEID')
-    def formal(self, p):
-        return Formal(nombre_variable=p.OBJECTID,tipo=p.TYPEID)
-    #lista de formales(1 elemento)
-    @_('formal')
-    def lista_formales(self,p):
-        return [p.formal]
-    #lista de formales (varios elementos)
-    @_('lista_formales "," formal')
-    def lista_formales(self,p):
-        return p.lista_formales + [p.formal]
-    #metodo con parametros formales
-    @_('OBJECTID "(" lista_formales ")" ":" TYPEID "{" expresion "}"')
-    def caracteristica(self,p):
-        return Metodo(nombre=p.OBJECTID,
-                      formales =p.lista_formales,
-                      tipo=p.TYPEID,
-                      cuerpo =p.expresion)
-    #suma de expresiones: expresion + expresion
-    @_('expresion "+" expresion')
-    def expresion(self,p):
-        return Suma(izquierda=p.expresion0, derecha=p.expresion1)
