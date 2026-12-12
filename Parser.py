@@ -291,5 +291,24 @@ class CoolParser(Parser):
     #varias ramas, una detras de otra
     @_('ramas rama')
     def ramas(self, p):
-        return p.ramas + [p.rama]    
+        return p.ramas + [p.rama] 
+    # con esto pasamos el casemultiplebranch   
+
+    #seguimos con dispatch, primero sin argumentos
+    @_('expresion "@" TYPEID "." OBJECTID "(" ")"')
+    def expresion(self, p):
+        return LlamadaMetodoEstatico(cuerpo=p.expresion,
+                                     clase=p.TYPEID,
+                                     nombre_metodo=p.OBJECTID,
+                                     argumentos=[])
+
+    #ahora dispatch estatico con argumentos: e@Clase.f(1, 2)
+    @_('expresion "@" TYPEID "." OBJECTID "(" lista_argumentos ")"')
+    def expresion(self, p):
+        return LlamadaMetodoEstatico(cuerpo=p.expresion,
+                                     clase=p.TYPEID,
+                                     nombre_metodo=p.OBJECTID,
+                                     argumentos=p.lista_argumentos)
+    # la unica diferencia es en losa rgumentos, antes era una lista vacia y es una lista que se creo al hacer e.f(1,2)
+    #ahora si le damos uso al @ en la lista de precedencias de la linea 16, y pasamod 25/28 multipledispatch y dispatchstatic
     
