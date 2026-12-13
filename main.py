@@ -84,4 +84,4 @@ if True:
                 contador -= 1
     print(f'Ficheros correctos: {contador}/{len(TESTS)}')
 
-#INF
+#last push
