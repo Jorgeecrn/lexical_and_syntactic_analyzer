@@ -27,18 +27,18 @@ class CoolParser(Parser):
     @_('CLASS TYPEID "{" "}"')
     def clase(self, p):
         return Clase(nombre=p.TYPEID,
-                     padre='Object',
-                     nombre_fichero=self.nombre_fichero,
-                     caracteristicas=[])
+                    padre='Object',
+                    nombre_fichero=self.nombre_fichero,
+                    caracteristicas=[])
 
 
     # clase con cosas dentro: class Nombre { ... }, en el caso del classonfield es algo como clase(hello,onject,[atributo])
     @_('CLASS TYPEID "{" lista_caracteristicas "}"')
     def clase(self, p):
         return Clase(nombre=p.TYPEID,
-                     padre='Object',
-                     nombre_fichero=self.nombre_fichero,
-                     caracteristicas=p.lista_caracteristicas)
+                    padre='Object',
+                    nombre_fichero=self.nombre_fichero,
+                    caracteristicas=p.lista_caracteristicas)
 
 
 
@@ -66,8 +66,8 @@ class CoolParser(Parser):
     @_('OBJECTID "(" ")" ":" TYPEID "{" expresion "}"')
     def caracteristica(self, p):
         return Metodo(nombre=p.OBJECTID,
-                      tipo=p.TYPEID,
-                      cuerpo=p.expresion)
+                    tipo=p.TYPEID,
+                    cuerpo=p.expresion)
 
     #ahora deberemos de poner un cuerpo de expresion si son valores sueltos por ejemplo 67, "hello", true, funcion...
     @_('INT_CONST')
@@ -91,5 +91,5 @@ class CoolParser(Parser):
     @_('OBJECTID ASSIGN expresion')
     def expresion(self, p):
         return Asignacion(nombre=p.OBJECTID,
-                          cuerpo=p.expresion)
+                        cuerpo=p.expresion)
     #asi resolvemos assigment test dando como resultado 4/28 tests pasados
