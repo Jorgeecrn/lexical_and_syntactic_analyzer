@@ -408,6 +408,8 @@ class CoolParser(Parser):
 
                                     ###    grading    ###
     #vamos ahora con algunos tests de grading
-    #vamos a resolver la gestion de errores
+    #vamos a resolver la gestion de errores, ya que diferenciamos entre dos tipos de errores:
+    #-Test.wrong espera los mensajes de correcion en castellano y como sugerencia
+    #-Grading exige el formato de COOL en inglés y con su linea establecida:  "fichero", line N: syntax error at or near TOKEN = valor
 
     
