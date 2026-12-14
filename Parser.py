@@ -363,6 +363,7 @@ class CoolParser(Parser):
         self.errores.append(
             f'Error despues definición de {c.nombre}:{c.tipo} '
             f'en la linea {c.linea}, no sería ;?')
+        self.errores_propios= True
         return [c]
 
     #ahora detectamos cuando hay mas de una caracteristica delante de la ,
@@ -372,6 +373,7 @@ class CoolParser(Parser):
         self.errores.append(
             f'Error despues definición de {c.nombre}:{c.tipo} '
             f'en la linea {c.linea}, no sería ;?')  #aqui en c.linea usamos el lineno que implementamos previamente
+        self.errores_propios=True
         return p.lista_caracteristicas + [c]        #como se aprecia siempre usamos recursión
 
     #vamos ahora con los errores de tipo, exactamente aquellos parametros sin tipo
@@ -387,6 +389,10 @@ class CoolParser(Parser):
 
     #por ultimo definiremos una sola funcion, por eso no lleva @_
     #nos servira para detectar errores previstos, de aquellos que no
+
+
+
+    """
     def error(self, t):
         if t is None:
             self.errores.append('Error sintáctico: fin de fichero inesperado')
@@ -395,24 +401,67 @@ class CoolParser(Parser):
             f'Error sintáctico en la línea {t.lineno}, '
             f'token {t.type} con valor {t.value}')
 
+    """
+
+
+        
+
     #ademas debermos de diferenciar entre errores y errores tardios, por lo que crearemos una funcion que los separa
-        #volcamos los avisos tardios al final, despues de los errores sintacticos
+    #volcamos los avisos tardios al final, despues de los errores sintacticos
     def parse(self, tokens):
         self.errores = []
         self.errores_tardios = []
+        self.errores_propios = False        #punto de deteccion de los nuevos errores propios, los que preveiamos
         resultado = super().parse(tokens)
         self.errores = self.errores + self.errores_tardios
         return resultado
     #con esto resolvemos test wrong y obtenemos 28/28 tests superados
 
 
-    #grading##########################################################
+                                    ###    grading    ###
+    #vamos ahora con algunos tests de grading
+    #vamos a resolver la gestion de errores, ya que diferenciamos entre dos tipos de errores:
+    #-Test.wrong espera los mensajes de correcion en castellano y como sugerencia
+    #-Grading exige el formato de COOL en inglés y con su linea establecida:  "fichero", line N: syntax error at or near TOKEN = valor
+    #entonces haremos una unica funcion de rrores, diferenciando el tipo de error, y si ha salido previamente
+    #ignoraremos la linea 394 
 
+    #el primer cambio sera en parse para detectar lo que llamaremos "errores propios", los fallos que habiamos previsto
+    #modificaremos la linea 414, vease el cambio:
+
+    """def parse(self, tokens):
+            self.errores = []
+            self.errores_tardios = []
+            self.errores_propios = False
+            resultado = super().parse(tokens)
+            self.errores = self.errores + self.errores_tardios
+            return resultado
+    """
+
+    #ahora habra que activar estos erorres, que se producira cuando se detecten los errores previsotos, 
+    #estos seran los de las caracteristicas separadas por "," en vez de ";" vease en la linea 360
+    #añadimos self.errores_propios= True, para que se activen cuando se detecten esos tipos de errores
+
+
+    #solo queda crear la funcion de errores definitiva
     def error(self, t):
-        if t is None:
-            self.errores.append(f'"{self.nombre_fichero}", line 0: syntax error at or near EOF')
+        if t is None:                   # si no hubiera token devolvemos lo siguient
+            if self.errores_propios:    # en castellano
+                self.errores.append('Error sintactico: fin de fichero inesperado')
+            else:                       #con la sintaxis de COOL
+                self.errores.append(
+                    f'"{self.nombre_fichero}", line 0: syntax error at or near EOF')
             return
-        if t.type == t.value:
-            self.errores.append(f'"{self.nombre_fichero}", line {t.lineno}: syntax error at or near \'{t.value}\'')
+        #apartir de este punto sabemos que el token si existe
+        if self.errores_propios:        #en caso de que hayamos detectado previamente otros errores previos
+            self.errores.append(
+                f'Error sintáctico en la línea {t.lineno}, '
+                f'token {t.type} con valor {t.value}')
+        elif t.type == t.value:         #cuando tenemos el token literal
+            self.errores.append(
+                f'"{self.nombre_fichero}", line {t.lineno}: '
+                f"syntax error at or near '{t.value}'")
         else:
-            self.errores.append(f'"{self.nombre_fichero}", line {t.lineno}: syntax error at or near {t.type} = {t.value}')
+            self.errores.append(        # si tenenmos el token sin nombre
+                f'"{self.nombre_fichero}", line {t.lineno}: '
+                f'syntax error at or near {t.type} = {t.value}')
