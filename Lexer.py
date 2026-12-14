@@ -38,7 +38,7 @@ class CoolLexer(Lexer):
         ERROR,
     }
     # ignore = '\t '
-    literals = {':', ';', '=', '-', '+', '*', '/', '.', ',', '~', '<', '>', '(', ')', '{', '}', '@'}
+    literals = {':', ';', '=', '-', '+', '*', '/', '.', ',', '~', '<', '(', ')', '{', '}', '@'}
 
     # s03.test. Ignorar comentarios de linea ###################
     @_(r'--.*')
@@ -46,11 +46,37 @@ class CoolLexer(Lexer):
         pass
     ############################################################
 
-    # funcion (* ... *) para ignorar comentarios de bloque
-    @_(r'\(\*[\s\S]*?\*\)')
-    def ignore_comentario_bloque(self, t):
-        self.lineno += t.value.count('\n')
-        pass
+    # funcion (* ... *) para ignorar comentarios de bloque.
+    # GRADING. con esta función pasamos 8 test más (37/63):
+    # nestedcomment, longcomment, twice_512_nested_comments, lineno3, opencomment, s33, escaped_chars_in_comment y wq0607-c2.
+    @_(r'\(\*')
+    def ignore_comentario_bloque(self, t):      # haremos una función con contador para los comentarios anidados, al estilo de pila.
+        nivel = 1                               # empieza en 1 ya que esta función se llama cuando encuentra un (*.
+        i = self.index                          # la posicion comienza después del (*
+        texto = self.text
+        while i < len(texto) and nivel > 0:     # recorreremos todo el texto o hasta que haya más *) que (*.
+            if texto[i] == '\\':                
+                if texto[i+1 : i+2] == '\n':    # si encontramos un \n explícito, aumentaremos en 1 el contador de lineas.
+                    self.lineno += 1
+                i += 2                          # sumamos 2 a la variable iteradora porque los simbolos \n o (* y *) son dos cada uno.
+            elif texto.startswith('(*', i):     # si encontramos una nueva apertura de comentario, sumamos 1 al nivel, sumamos 1 a la pila.
+                nivel += 1
+                i += 2
+            elif texto.startswith('*)', i):     # si por el contrario encontramos un cierre, restamos 1.
+                nivel -= 1
+                i += 2
+            else:
+                if texto[i] == '\n':            # si es cualquier otra cosa, primero comprobamos si es un cambio de linea y despues sumamos 1 a la posicion del iterador.
+                    self.lineno += 1
+                i += 1
+        self.index = i                          # la posición en la que seguirá SLY
+        if nivel > 0:                           # si el nivel es positivo (no hemos llegado al fondo de pila), 
+            t.type = 'ERROR'                    # significa que se acaba el fichero con el comentario abierto, por lo que hay un error.
+            t.value = '"EOF in comment"'
+            t.lineno = self.lineno
+            return t
+        
+
 
     # Ejemplo
     ELSE = r"\b[eE][lL][sS][eE]\b"
@@ -70,8 +96,19 @@ class CoolLexer(Lexer):
     def newline(self, t):
         self.lineno += t.value.count("\n")
 
+    # GRADING: Antes la función error solo se saltaba el carácter inválido, ahora devolveremos el token.
+    # con esta función pasamos 6 test más (43/63): 
+    # invalidcharacters, invalidinvisible, null_in_code, s31, badidentifiers y lineno2.
     def error(self, t):
-        self.index += 1
+        c = t.value[0]                                          # nos quedamos con el simbolo inválido, que es el primero.
+        if c in self.CARACTERES_CONTROL:                        # si es un carácter de control, lo pasamos a su código octal de 3 cifras.
+            t.value = '"\\' + format(ord(c), '03o') + '"'
+        elif c == '\\':                                         # si es una contrabarra.
+            t.value = '"\\\\"'
+        else:                                           
+            t.value = '"' + c + '"'                             # cualquier otro carácter saldrá entre comillas.
+        self.index += 1                                         # avanzamos posición y luego devolvemos el token.
+        return t
 
     def salida(self, texto):
         lexer = CoolLexer()
@@ -205,7 +242,10 @@ class CoolLexer(Lexer):
 
     #BAD KEYWORDS
     #TYPEID GENERAL. SIRVE PARA TODOS LOS TYPEID
-    @_(r'\b[A-Z][a-zA-Z0-9_]*\b')
+    ## GRADING. objectid.test (44/63): 
+    ## quitamos el \b del principio para  poder separar palabras que en un principio aparecen juntas,
+    ## como 3232FFFF____, que pasa a ser INT_CONST 3232 y TYPEID FFFFF____
+    @_(r'[A-Z][a-zA-Z0-9_]*\b')
     def TYPEID(self, t):
         t.type = "TYPEID"
         return t
