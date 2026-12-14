@@ -441,3 +441,27 @@ class CoolParser(Parser):
     #ahora habra que activar estos erorres, que se producira cuando se detecten los errores previsotos, 
     #estos seran los de las caracteristicas separadas por "," en vez de ";" vease en la linea 360
     #añadimos self.errores_propios= True, para que se activen cuando se detecten esos tipos de errores
+
+
+    #solo queda crear la funcion de errores definitiva
+    def error(self, t):
+        if t is None:                   # si no hubiera token devolvemos lo siguient
+            if self.errores_propios:    # en castellano
+                self.errores.append('Error sintactico: fin de fichero inesperado')
+            else:                       #con la sintaxis de COOL
+                self.errores.append(
+                    f'"{self.nombre_fichero}", line 0: syntax error at or near EOF')
+            return
+        #apartir de este punto sabemos que el token si existe
+        if self.errores_propios:        #en caso de que hayamos detectado previamente otros errores previos
+            self.errores.append(
+                f'Error sintáctico en la línea {t.lineno}, '
+                f'token {t.type} con valor {t.value}')
+        elif t.type == t.value:         #cuando tenemos el token literal
+            self.errores.append(
+                f'"{self.nombre_fichero}", line {t.lineno}: '
+                f"syntax error at or near '{t.value}'")
+        else:
+            self.errores.append(        # si tenenmos el token sin nombre
+                f'"{self.nombre_fichero}", line {t.lineno}: '
+                f'syntax error at or near {t.type} = {t.value}')
