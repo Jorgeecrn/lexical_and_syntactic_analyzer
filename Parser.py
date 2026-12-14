@@ -406,13 +406,8 @@ class CoolParser(Parser):
     #con esto resolvemos test wrong y obtenemos 28/28 tests superados
 
 
-    #grading##########################################################
+                                    ###    grading    ###
+    #vamos ahora con algunos tests de grading
+    #vamos a resolver la gestion de errores
 
-    def error(self, t):
-        if t is None:
-            self.errores.append(f'"{self.nombre_fichero}", line 0: syntax error at or near EOF')
-            return
-        if t.type == t.value:
-            self.errores.append(f'"{self.nombre_fichero}", line {t.lineno}: syntax error at or near \'{t.value}\'')
-        else:
-            self.errores.append(f'"{self.nombre_fichero}", line {t.lineno}: syntax error at or near {t.type} = {t.value}')
+    
