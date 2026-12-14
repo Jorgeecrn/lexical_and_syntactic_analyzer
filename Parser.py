@@ -409,6 +409,7 @@ class CoolParser(Parser):
     def parse(self, tokens):
         self.errores = []
         self.errores_tardios = []
+        self.errores_propios = False
         resultado = super().parse(tokens)
         self.errores = self.errores + self.errores_tardios
         return resultado
@@ -422,4 +423,15 @@ class CoolParser(Parser):
     #-Grading exige el formato de COOL en inglés y con su linea establecida:  "fichero", line N: syntax error at or near TOKEN = valor
     #entonces haremos una unica funcion de rrores, diferenciando el tipo de error, y si ha salido previamente
     #ignoraremos la linea 394 
-    
+
+    #el primer cambio sera en parse para detectar lo que llamaremos "errores propios", los fallos que habiamos previsto
+    #modificaremos la linea 414, vease el cambio:
+
+    """def parse(self, tokens):
+            self.errores = []
+            self.errores_tardios = []
+            self.errores_propios = False
+            resultado = super().parse(tokens)
+            self.errores = self.errores + self.errores_tardios
+            return resultado
+    """
