@@ -363,6 +363,7 @@ class CoolParser(Parser):
         self.errores.append(
             f'Error despues definición de {c.nombre}:{c.tipo} '
             f'en la linea {c.linea}, no sería ;?')
+        self.errores_propios= True
         return [c]
 
     #ahora detectamos cuando hay mas de una caracteristica delante de la ,
@@ -372,6 +373,7 @@ class CoolParser(Parser):
         self.errores.append(
             f'Error despues definición de {c.nombre}:{c.tipo} '
             f'en la linea {c.linea}, no sería ;?')  #aqui en c.linea usamos el lineno que implementamos previamente
+        self.errores_propios=True
         return p.lista_caracteristicas + [c]        #como se aprecia siempre usamos recursión
 
     #vamos ahora con los errores de tipo, exactamente aquellos parametros sin tipo
@@ -409,7 +411,7 @@ class CoolParser(Parser):
     def parse(self, tokens):
         self.errores = []
         self.errores_tardios = []
-        self.errores_propios = False
+        self.errores_propios = False        #punto de deteccion de los nuevos errores propios, los que preveiamos
         resultado = super().parse(tokens)
         self.errores = self.errores + self.errores_tardios
         return resultado
@@ -435,3 +437,7 @@ class CoolParser(Parser):
             self.errores = self.errores + self.errores_tardios
             return resultado
     """
+
+    #ahora habra que activar estos erorres, que se producira cuando se detecten los errores previsotos, 
+    #estos seran los de las caracteristicas separadas por "," en vez de ";" vease en la linea 360
+    #añadimos self.errores_propios= True, para que se activen cuando se detecten esos tipos de errores
