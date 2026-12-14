@@ -387,6 +387,10 @@ class CoolParser(Parser):
 
     #por ultimo definiremos una sola funcion, por eso no lleva @_
     #nos servira para detectar errores previstos, de aquellos que no
+
+
+
+    """
     def error(self, t):
         if t is None:
             self.errores.append('Error sintáctico: fin de fichero inesperado')
@@ -395,8 +399,13 @@ class CoolParser(Parser):
             f'Error sintáctico en la línea {t.lineno}, '
             f'token {t.type} con valor {t.value}')
 
+    """
+
+
+        
+
     #ademas debermos de diferenciar entre errores y errores tardios, por lo que crearemos una funcion que los separa
-        #volcamos los avisos tardios al final, despues de los errores sintacticos
+    #volcamos los avisos tardios al final, despues de los errores sintacticos
     def parse(self, tokens):
         self.errores = []
         self.errores_tardios = []
@@ -411,5 +420,6 @@ class CoolParser(Parser):
     #vamos a resolver la gestion de errores, ya que diferenciamos entre dos tipos de errores:
     #-Test.wrong espera los mensajes de correcion en castellano y como sugerencia
     #-Grading exige el formato de COOL en inglés y con su linea establecida:  "fichero", line N: syntax error at or near TOKEN = valor
-
+    #entonces haremos una unica funcion de rrores, diferenciando el tipo de error, y si ha salido previamente
+    #ignoraremos la linea 394 
     
