@@ -71,6 +71,14 @@ class CoolParser(Parser):
                         cuerpo=NoExpr())
     #como resultado nos da 1/27 classonfield
 
+    #aqui crearemos un atributo con valor inicial
+    @_('OBJECTID ":" TYPEID ASSIGN expresion')
+    def caracteristica(self, p):
+        return Atributo(linea=p.lineno,
+                        nombre=p.OBJECTID,
+                        tipo=p.TYPEID,
+                        cuerpo=p.expresion)
+
     #quermos pasar el classtwofiels, para ello deberemos de poner más de una clase
     @_('lista_caracteristicas caracteristica ";"')
     def lista_caracteristicas(self, p):
@@ -259,12 +267,18 @@ class CoolParser(Parser):
     def expresion(self, p):
         return Neg(expr=p.expresion)
     #20/28
+    #otra forma de escribir el not seria la siguiente
+    @_('NOT expresion')                   
+    def expresion(self, p):
+        return Not(expr=p.expresion)
 
     #creamos void y la funcion new para ayudarnos a pasar el test ifnested
     #ademas de añadir la linea a la tabla de precedencias, vease linea 16
     @_('ISVOID expresion')
     def expresion(self, p):
         return EsNulo(expr=p.expresion)
+
+    
 
     #new crea un objeto de esa clase, en python seria clase()
     @_('NEW TYPEID')
